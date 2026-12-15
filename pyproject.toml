@@ -1,0 +1,13 @@
+[project]
+name = "vibeship2"
+version = "0.1.0"
+description = "VibeShip2 ship API"
+requires-python = ">=3.11"
+dependencies = ["flask>=2.2"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
