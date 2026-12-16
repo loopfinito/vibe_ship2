@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VibeShip2</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 16 16'%3E%3Cpath d='M7 0-5 5-2 0-5-5z' fill='%2348a9cf'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>VibeShip2</h1>
+    <p id="summary"></p>
+    <p id="connection" role="status"></p>
+  </header>
+  <main>
+    <section class="map" aria-label="Map">
+      <svg id="map" aria-hidden="true">
+        <g id="grid"></g>
+        <g id="paths"></g>
+        <g id="planets"></g>
+        <g id="ships"></g>
+      </svg>
+      <p id="empty" hidden>No planets yet. Create one with <code>POST /planets</code>.</p>
+    </section>
+    <aside>
+      <section>
+        <h2>Planets</h2>
+        <ul id="planet-list"></ul>
+      </section>
+      <section>
+        <h2>Ships</h2>
+        <ul id="ship-list"></ul>
+      </section>
+    </aside>
+  </main>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
