@@ -48,6 +48,11 @@ def get_db() -> sqlite3.Connection:
             "PRIMARY KEY (ship_id, position))"
         )
         add_travel_columns(g.db)
+        g.db.execute(
+            "CREATE TABLE IF NOT EXISTS simulation ("
+            "id INTEGER PRIMARY KEY CHECK (id = 1), "
+            "time REAL NOT NULL, updated_at REAL NOT NULL)"
+        )
     return g.db
 
 
@@ -170,6 +175,30 @@ def load_world(db) -> World:
     return World(planets, ships)
 
 
+def advance_time(db) -> float:
+    """Move the simulation time forward by the clock time elapsed since the last call.
+
+    Ships only know the simulation time, which lets them pause while the server is
+    stopped: see resume().
+    """
+    clock_time = now()
+    row = db.execute("SELECT time, updated_at FROM simulation").fetchone()
+    if row is None:
+        # Ships saved before this table existed continue from their last event.
+        time = db.execute("SELECT COALESCE(MAX(since), 0) FROM ships").fetchone()[0]
+    else:
+        time = row["time"] + max(0.0, clock_time - row["updated_at"])
+    db.execute("INSERT OR REPLACE INTO simulation VALUES (1, ?, ?)", (time, clock_time))
+    return time
+
+
+def resume():
+    """Restart the simulation where it was saved, ignoring the time since then."""
+    db = get_db()
+    with db:
+        db.execute("UPDATE simulation SET updated_at = ?", (now(),))
+
+
 @contextmanager
 def current_world():
     """Give the world as it is now, in a transaction that saves it at the end.
@@ -181,7 +210,7 @@ def current_world():
         db.execute("BEGIN IMMEDIATE")
         world = load_world(db)
         before = {ship.id: ship_state(ship) for ship in world.ships.values()}
-        time = now()
+        time = advance_time(db)
         world.advance(time)
         yield db, world, time
         db.executemany(
@@ -237,7 +266,7 @@ def create_ship():
 @app.get("/ships")
 def list_ships():
     with current_world() as (_db, world, time):
-        return jsonify([ship_json(world, ship, time) for ship in world.ships.values()])
+        return jsonify(ships_json(world, time))
 
 
 @app.put(f"/ships/<int(max={MAX_ID}):ship_id>/destinations")
@@ -268,6 +297,30 @@ def delete_ship(ship_id):
     return "", 204
 
 
+def planets_json(db, world):
+    planets = []
+    for row in db.execute("SELECT id, name, x, y FROM planets ORDER BY id"):
+        port = world.ports[row["id"]]
+        queue = [ship_id for _since, ship_id in port.queue]
+        planets.append({**row, "port": {"docked": sorted(port.docked), "queue": queue}})
+    return planets
+
+
+def ships_json(world, time):
+    return [ship_json(world, ship, time) for ship in world.ships.values()]
+
+
+@app.get("/")
+def web_app():
+    return app.send_static_file("index.html")
+
+
+@app.get("/world")
+def get_world():
+    with current_world() as (db, world, time):
+        return jsonify(planets=planets_json(db, world), ships=ships_json(world, time))
+
+
 @app.post("/planets")
 def create_planet():
     body = request.get_json()
@@ -290,12 +343,7 @@ def create_planet():
 @app.get("/planets")
 def list_planets():
     with current_world() as (db, world, _time):
-        planets = []
-        for row in db.execute("SELECT id, name, x, y FROM planets ORDER BY id"):
-            port = world.ports[row["id"]]
-            queue = [ship_id for _since, ship_id in port.queue]
-            planets.append({**row, "port": {"docked": sorted(port.docked), "queue": queue}})
-        return jsonify(planets)
+        return jsonify(planets_json(db, world))
 
 
 @app.delete("/planets/<int:planet_id>")

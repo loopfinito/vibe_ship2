@@ -204,12 +204,14 @@ def test_endless_flight_gives_valid_json(api):
     assert "Infinity" not in api.client.get("/ships").text
 
 
-def test_clock_going_backwards_is_harmless(api):
-    ship = api.add(1, 2)
-    api.wait(10)
-    assert api.state(ship)[0] == "travelling"
-    api.wait(-5)
-    assert api.position(ship) == (0, 0)
+def test_ships_stay_still_when_the_clock_goes_backwards(api):
+    ship = api.add(1, 2, speed=5)
+    api.wait(15)
+    before = api.ship(ship)
+    api.wait(-100)
+    assert api.ship(ship) == before
+    api.wait(5)
+    assert api.state(ship) == ("docked", 2, 10)
 
 
 def test_many_small_steps_give_the_same_state_as_one_jump():
