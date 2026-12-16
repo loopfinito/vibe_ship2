@@ -5,7 +5,8 @@ def test_create_planet(client):
     response = client.post("/planets", json={"name": "  Mars ", "x": -3, "y": 4.5})
     assert response.status_code == 201
     planet = response.get_json()
-    assert planet == {"id": planet["id"], "name": "Mars", "x": -3, "y": 4.5}
+    port = {"docked": [], "queue": []}
+    assert planet == {"id": planet["id"], "name": "Mars", "x": -3, "y": 4.5, "port": port}
     assert client.get("/planets").get_json() == [planet]
 
 

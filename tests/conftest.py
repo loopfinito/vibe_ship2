@@ -1,9 +1,22 @@
 import pytest
 
-from vibeship.main import app
+from vibeship import main
+
+
+class Clock:
+    """Time seen by the API; it only moves when a test changes it."""
+
+    time = 1_000_000.0
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def clock(monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(main, "now", lambda: clock.time)
+    return clock
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch, clock):
     monkeypatch.setenv("VIBESHIP_DB", str(tmp_path / "test.db"))
-    return app.test_client()
+    return main.app.test_client()
