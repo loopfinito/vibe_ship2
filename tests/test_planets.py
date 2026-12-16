@@ -54,3 +54,20 @@ def test_delete_unknown_planet(client):
     response = client.delete("/planets/999")
     assert response.status_code == 404
     assert response.get_json() == {"error": "Planet not found"}
+
+
+def test_create_planet_rejects_duplicate_name(client):
+    planet = client.post("/planets", json={"name": "Mars", "x": 1, "y": 2}).get_json()
+    response = client.post("/planets", json={"name": " Mars ", "x": 3, "y": 4})
+    assert response.status_code == 409
+    assert response.get_json() == {"error": "A planet with this name already exists"}
+    assert client.get("/planets").get_json() == [planet]
+
+
+def test_delete_planet_removes_it_from_ships(client):
+    mars = client.post("/planets", json={"name": "Mars", "x": 1, "y": 2}).get_json()["id"]
+    venus = client.post("/planets", json={"name": "Venus", "x": 3, "y": 4}).get_json()["id"]
+    earth = client.post("/planets", json={"name": "Earth", "x": 0, "y": 0}).get_json()["id"]
+    client.post("/ships", json={"name": "Argo", "destinations": [venus, mars, earth, mars]})
+    assert client.delete(f"/planets/{mars}").status_code == 204
+    assert client.get("/ships").get_json()[0]["destinations"] == [venus, earth]
