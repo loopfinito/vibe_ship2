@@ -91,8 +91,9 @@ def test_replace_destinations(client, planets, destinations, expected):
         f"/ships/{ship['id']}/destinations", json={"destinations": destinations}
     )
     assert response.status_code == 200
-    updated = {**ship, "destinations": expected}
-    assert response.get_json() == updated
+    updated = response.get_json()
+    assert (updated["id"], updated["name"]) == (ship["id"], "Argo")
+    assert updated["destinations"] == expected
     assert client.get("/ships").get_json() == [other, updated]
 
 

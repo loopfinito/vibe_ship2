@@ -6,7 +6,10 @@ requires-python = ">=3.11"
 dependencies = ["flask>=2.2"]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "ruff>=0.17.8",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
