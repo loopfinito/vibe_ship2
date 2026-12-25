@@ -19,7 +19,7 @@ class Mover(threading.Thread):
                 # entering current_world() moves the ships, leaving it saves them
                 with app.app_context(), current_world():
                     pass
-            except Exception:
+            except Exception:  # noqa: BLE001
                 app.logger.exception("Could not move the ships, trying again")
 
     def stop(self):
