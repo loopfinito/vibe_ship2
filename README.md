@@ -2,12 +2,12 @@
 
 ## VibeShip2 construction steps
 
-Step 1 : build an API to build / create / delete a ship. Each ship has a name.
-Step 2 : build an API to create / delete a planet. Each planet has a name, and (x,y) coordinates.
-Step 3 : complete the API of a ship. A ship can have a list of destinations that are the list of the id of the planet. You can give as a user a list of id or the name of a planet.
-Step 4 : a ship has a speed, and go from a planet to another one. Each planet has 1 space port. The space port can take up to 3 ships at a time with 3 slots. It has a queue for ships waiting for a slot. A ship stays 10 seconds per planet before going to the next destination.
-Step 5 : there is a thread for moving the ship
-Step 6 : produce a web app that shows planet and ships
+- Step 1 : build an API to build / create / delete a ship. Each ship has a name.
+- Step 2 : build an API to create / delete a planet. Each planet has a name, and (x,y) coordinates.
+- Step 3 : complete the API of a ship. A ship can have a list of destinations that are the list of the id of the planet. You can give as a user a list of id or the name of a planet.
+- Step 4 : a ship has a speed, and go from a planet to another one. Each planet has 1 space port. The space port can take up to 3 ships at a time with 3 slots. It has a queue for ships waiting for a slot. A ship stays 10 seconds per planet before going to the next destination.
+- Step 5 : there is a thread for moving the ship
+- Step 6 : produce a web app that shows planet and ships
 
 Status: steps 1 to 6 done. The API can create, list and delete ships and planets, and set the destinations of a ship. Ships fly between their destinations and queue for a slot at each space port. A thread moves them, and a web app shows them live.
 
